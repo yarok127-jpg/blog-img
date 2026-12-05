@@ -9,7 +9,7 @@ const iframe=id=>'<iframe width="360" height="640" src="https://www.youtube.com/
 const isHead=el=>/^H[2-4]$/.test(el.tagName)||(el.tagName==='P'&&(()=>{const b=el.querySelector('b,strong');const t=el.textContent.trim();return b&&t&&b.textContent.trim()===t&&t.length<50})());
 const endRe=/━|claude\.ai\/artifact|출강 안내|출강 문의/;
 let kids=[...body.children];
-const endNode=kids.find(b=>endRe.test(b.textContent));
+let endNode=kids.find(b=>endRe.test(b.textContent));if(endNode){const pv=endNode.previousElementSibling;if(pv&&isHead(pv))endNode=pv;}
 const content=endNode?kids.slice(0,kids.indexOf(endNode)):kids;
 const heads=content.filter(isHead);
 const tables=[...body.querySelectorAll('table')];
@@ -19,7 +19,7 @@ const chkCard=cards.find(n=>/check/.test(n));
 const stepCards=cards.filter(n=>/steps|diagram/.test(n));
 const stopCard=stepCards.length>1?stepCards[stepCards.length-1]:null;
 const midCards=stopCard?stepCards.slice(0,-1):stepCards;
-const stopEl=content.slice().reverse().find(el=>!isHead(el)&&/병원|진료|멈추/.test(el.textContent));
+let stopEl=content.find(el=>isHead(el)&&/멈추|병원|이럴 땐/.test(el.textContent))||content.find(el=>!isHead(el)&&/병원|진료|멈추/.test(el.textContent));if(stopEl&&!isHead(stopEl)){const pv=stopEl.previousElementSibling;if(pv&&isHead(pv))stopEl=pv;}
 // 1) stop card (before stop paragraph's position is preserved by inserting after it)
 if(stopCard){if(stopEl)before(stopEl,img(stopCard));else if(endNode)before(endNode,img(stopCard));else body.insertAdjacentHTML('beforeend',img(stopCard))}
 // 2) table cards after tables
@@ -43,7 +43,7 @@ tail+='<h3 data-ke-size="size23">다음 글</h3><p data-ke-size="size16">'+C.nex
 if(C.next[2])tail+='<p data-ke-size="size16"><b>'+C.next[2]+'</b></p>';
 tail+='<p data-ke-size="size16">글쓴이 — 물리치료사 김윤하(윤해피). 임상 15년, 기업·기관에서 몸 체크 교육을 합니다. 인스타 @yoonhap_py</p>';
 const lectureBox='<p data-ke-size="size16">━━━━━━━━━━<br>📮 임직원 몸 체크 교육(60·90·120분) 문의 받습니다.<br>인원 · 희망 월 · 사무직/현장직 세 가지만 남겨 주시면 맞춤 구성과 견적을 보내드립니다.<br>→ 출강 안내: <a href="https://lecture.firstscene.co.kr">https://lecture.firstscene.co.kr</a><br>━━━━━━━━━━</p>';
-if(endNode){before(endNode,tail);const rest=[...body.children].slice([...body.children].indexOf(endNode));rest.forEach(b=>{b.innerHTML=b.innerHTML.replace(/https:\/\/claude\.ai\/artifact\/[A-Za-z0-9]+/g,'https://lecture.firstscene.co.kr')});if(!rest.some(b=>b.textContent.includes('lecture.firstscene.co.kr')))body.insertAdjacentHTML('beforeend',lectureBox)}
+if(endNode){before(endNode,tail);const rest=[...body.children].slice([...body.children].indexOf(endNode));rest.forEach(b=>{b.innerHTML=b.innerHTML.replace(/https:\/\/claude\.ai\/artifact\/[A-Za-z0-9]+/g,'https://lecture.firstscene.co.kr')});if(!rest.some(b=>b.innerHTML.includes('lecture.firstscene.co.kr')))body.insertAdjacentHTML('beforeend',lectureBox)}
 else body.insertAdjacentHTML('beforeend',tail+lectureBox);
 body.insertAdjacentHTML('afterbegin',img(C.cards[0]));
 ed.setContent(ed.getContent());ed.fire('change');
