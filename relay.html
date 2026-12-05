@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>relay</title><script>
+(async()=>{const p=new URLSearchParams(location.search);const fs=(p.get('f')||'').split(',').filter(Boolean);const out=[];
+for(const f of fs){try{const r=await fetch(f);const b=await r.arrayBuffer();out.push({name:f.split('/').pop(),type:r.headers.get('content-type')||'image/jpeg',ok:r.ok,buf:b})}catch(e){out.push({name:f,ok:false,err:String(e)})}}
+if(window.opener){window.opener.postMessage({relay:true,files:out},'*',out.filter(o=>o.buf).map(o=>o.buf));document.body.textContent='sent '+out.length;setTimeout(()=>window.close(),500)}else document.body.textContent='no opener';})();
+</script>
